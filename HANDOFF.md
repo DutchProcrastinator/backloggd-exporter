@@ -1,12 +1,17 @@
 # HANDOFF.md
 
 ## Completed
-- Userscript 0.2.0 with Export backlog and Export played buttons; `export.py` writes text and CSV, with `--no-rating`.
-- Real backlog exported: 6543 of 6543 games.
+- New project: a userscript (`backloggd-exporter.user.js`, 0.2.0) with Export backlog and Export played buttons, and `export.py`, which adds year and system from IGDB and writes text and CSV.
+- `--no-rating` leaves ratings out of both files.
+- Real backlog exported: 6543 of 6543 games. 35 are listed by name only because IGDB no longer has them.
+- Looked up how to export the journal; details are in `TASKS.md`.
 
 ## Current State
-- 10 tests pass, ruff clean, pushed to `origin/main`.
-- The played export has only run against a fake Backloggd; rating and status markup is unverified live.
+- Working tree clean, everything pushed to `origin/main`. 10 tests pass, ruff clean.
+- The played export has only run against a fake Backloggd. Rating and status markup is unverified on the real site.
+- Old games with re-releases show the newer console (The Ignition Factor, 1994, is `[Switch]`), because the ranking in `platforms.py` puts newer consoles first.
 
 ## Next Step
-- The user updates the userscript, clicks Export played, then runs `python3 export.py`. If ratings are missing, get a saved copy of the page and fix `ratingOf` / `statusOf` in `backloggd-exporter.user.js`.
+- The user installs userscript 0.2.0, clicks Export played, then runs `python3 export.py`. Check the count, ratings and statuses.
+- If ratings or statuses are missing, get a saved copy of the page and fix `ratingOf` / `statusOf` in `backloggd-exporter.user.js` (tests in `tests/test_userscript.py`).
+- After that: the journal export (see `TASKS.md`).
