@@ -1,0 +1,13 @@
+exports/
+*.json
+.env
+.env.local
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+*.swp
+.vscode/
+.idea/
+.claude/settings.local.json
