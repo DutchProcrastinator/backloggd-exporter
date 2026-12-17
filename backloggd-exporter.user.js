@@ -1,7 +1,8 @@
 // ==UserScript==
 // @name         Backloggd - Export Backlog
 // @namespace    https://github.com/DutchProcrastinator/backloggd-exporter
-// @version      0.2.1
+// @version      0.2.2
+// @icon         https://www.google.com/s2/favicons?sz=64&domain=backloggd.com
 // @license      GPL-3.0-or-later
 // @description  Adds buttons to your Backloggd backlog, played and games pages that save your backlog or played games to a JSON file.
 // @match        https://backloggd.com/*
