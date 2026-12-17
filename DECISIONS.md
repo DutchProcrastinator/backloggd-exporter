@@ -6,3 +6,6 @@
 - [2026-12-17] A CSV is written next to the text list, with all platforms and the URL — the list is for reading, the CSV for sorting and reuse.
 - [2026-12-17] Python standard library only — two HTTP calls do not need a dependency or a venv.
 - [2026-12-17] The page markup the userscript relies on was taken from the Toolkittd extension's tests (jolacdev/Toolkittd, September 2026) — the live page could not be inspected.
+- [2026-12-17] Ratings are always collected and left out by `export.py --no-rating`, not in the userscript — the choice can change without exporting again.
+- [2026-12-17] Played status (Completed, Shelved) goes in the CSV only — the text list keeps the requested format plus the rating.
+- [2026-12-17] Backloggd's `game_id` is the IGDB ID (6505 of 6543 backlog games had the same ID and slug on both; the others are gone from IGDB).

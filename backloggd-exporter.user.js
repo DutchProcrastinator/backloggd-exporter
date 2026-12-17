@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         Backloggd - Export Backlog
 // @namespace    https://github.com/DutchProcrastinator/backloggd-exporter
-// @version      0.1.0
+// @version      0.2.0
 // @license      GPL-3.0-or-later
-// @description  Adds an "Export backlog" button to a Backloggd backlog page that saves every game on it to a JSON file.
+// @description  Adds buttons to your Backloggd backlog and games pages that save your backlog or played games to a JSON file.
 // @match        https://backloggd.com/*
 // @match        https://www.backloggd.com/*
 // @grant        none
@@ -17,8 +17,12 @@
 
     const DELAY_MS = 1500; // pause between pages
     const MAX_PAGES = 200; // safety stop
-    const BUTTON_ID = 'tm-backloggd-export';
-    const LABEL = 'Export backlog';
+    const BOX_ID = 'tm-backloggd-export';
+    const KINDS = {
+        backlog: { label: 'Export backlog', path: 'backlog/' },
+        played: { label: 'Export played', path: 'games/added/type:played/' },
+    };
+    const PLAYED_STATUSES = ['Played', 'Completed', 'Retired', 'Shelved', 'Abandoned'];
     // #user_games is the current container, the other one is from before Backloggd 1.18.
     // [game_id] leaves out the empty placeholder cards.
     const CARDS = ['#user_games', '#user-games-library-container']
@@ -27,11 +31,31 @@
 
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-    /** The user whose backlog page this is, or null on any other page. */
-    function backlogUser() {
-        const path = decodeURIComponent(location.pathname);
-        const found = path.match(/^\/u\/([^/]+)\/(?:backlog\/?$|games\/.*type:backlog(?:\/|$))/);
-        return found ? found[1] : null;
+    /** The user whose backlog or games page this is, or null on any other page. */
+    function pageUser() {
+        const found = location.pathname.match(/^\/u\/([^/]+)\/(?:backlog|games)(?:\/|$)/);
+        return found ? decodeURIComponent(found[1]) : null;
+    }
+
+    /** The rating from 1 to 10 (half stars), or null if unrated. */
+    function ratingOf(card) {
+        // The stars can sit next to the card, inside the same wrapper.
+        const box = card.closest('.rating-hover') ?? card;
+        const holder = card.matches('[data-rating]') ? card : box.querySelector('[data-rating]');
+        const given = Number(holder?.getAttribute('data-rating'));
+        if (given > 0) return given;
+        const width = box.querySelector('.stars-top')?.getAttribute('style')?.match(/width:\s*([\d.]+)%/);
+        return width && Number(width[1]) > 0 ? Math.round(Number(width[1]) / 10) : null;
+    }
+
+    /** Completed, Shelved and so on, or null if the page does not say. */
+    function statusOf(card) {
+        const box = card.closest('.rating-hover') ?? card;
+        const holder = card.matches('[data-status-title]')
+            ? card
+            : box.querySelector('[data-status-title]');
+        const title = holder?.getAttribute('data-status-title')?.trim();
+        return PLAYED_STATUSES.includes(title) ? title : null;
     }
 
     function parsePage(doc) {
@@ -44,6 +68,8 @@
                     card.querySelector('img.card-img')?.getAttribute('alt')?.trim() ||
                     '',
                 slug: href.match(/\/games\/([^/?#]+)/)?.[1] ?? '',
+                rating: ratingOf(card),
+                status: statusOf(card),
             };
         });
         let total = null;
@@ -57,8 +83,8 @@
         return { games, total };
     }
 
-    async function fetchPage(user, page) {
-        const url = `/u/${encodeURIComponent(user)}/backlog/?page=${page}`;
+    async function fetchPage(user, kind, page) {
+        const url = `/u/${encodeURIComponent(user)}/${KINDS[kind].path}?page=${page}`;
         const reply = await fetch(url, { credentials: 'same-origin' });
         if (!reply.ok) throw new Error(`page ${page} gave HTTP ${reply.status}`);
         const doc = new DOMParser().parseFromString(await reply.text(), 'text/html');
@@ -70,12 +96,12 @@
     }
 
     /** Read pages until the stated total is reached, or a page brings nothing new. */
-    async function collect(user, onProgress) {
+    async function collect(user, kind, onProgress) {
         const found = new Map();
         let total = null;
         for (let page = 1; page <= MAX_PAGES; page++) {
             if (page > 1) await sleep(DELAY_MS);
-            const result = await fetchPage(user, page);
+            const result = await fetchPage(user, kind, page);
             total = total ?? result.total;
             const before = found.size;
             for (const game of result.games) found.set(game.id, game);
@@ -98,19 +124,21 @@
         setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     }
 
-    async function run(button) {
-        const user = backlogUser();
+    async function run(button, kind) {
+        const user = pageUser();
         if (!user) return;
-        button.disabled = true;
+        // One export at a time, so the site never gets two streams of requests.
+        const buttons = document.querySelectorAll(`#${BOX_ID} button`);
+        for (const b of buttons) b.disabled = true;
         try {
-            const { games, total } = await collect(user, (n, of) => {
+            const { games, total } = await collect(user, kind, (n, of) => {
                 button.textContent = `Reading… ${n}${of === null ? '' : ` of ${of}`}`;
             });
-            if (!games.length) throw new Error('No games found on this page');
+            if (!games.length) throw new Error('No games found');
             const exportedAt = new Date().toISOString();
-            download(`backloggd-backlog-${user}-${exportedAt.slice(0, 10)}.json`, {
+            download(`backloggd-${kind}-${user}-${exportedAt.slice(0, 10)}.json`, {
                 format: 1,
-                kind: 'backlog',
+                kind,
                 user,
                 exportedAt,
                 total,
@@ -122,31 +150,38 @@
                 : `Saved ${games.length} games`;
         } catch (error) {
             console.error('[backloggd-exporter]', error);
-            button.textContent = LABEL;
+            button.textContent = KINDS[kind].label;
             alert(`Export stopped: ${error.message}.`);
         } finally {
-            button.disabled = false;
+            for (const b of buttons) b.disabled = false;
         }
     }
 
-    function showButton() {
-        const existing = document.getElementById(BUTTON_ID);
-        if (!backlogUser()) {
+    function showButtons() {
+        const existing = document.getElementById(BOX_ID);
+        if (!pageUser()) {
             existing?.remove();
             return;
         }
         if (existing) return;
-        const button = document.createElement('button');
-        button.id = BUTTON_ID;
-        button.type = 'button';
-        button.textContent = LABEL;
-        button.style.cssText =
-            'position:fixed;right:16px;bottom:16px;z-index:9999;padding:10px 16px;border:0;' +
-            'border-radius:6px;background:#ea377a;color:#fff;font:600 14px sans-serif;cursor:pointer';
-        button.addEventListener('click', () => run(button));
-        document.body.append(button);
+        const box = document.createElement('div');
+        box.id = BOX_ID;
+        box.style.cssText =
+            'position:fixed;right:16px;bottom:16px;z-index:9999;display:flex;gap:8px';
+        for (const [kind, { label }] of Object.entries(KINDS)) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.kind = kind;
+            button.textContent = label;
+            button.style.cssText =
+                'padding:10px 16px;border:0;border-radius:6px;background:#ea377a;color:#fff;' +
+                'font:600 14px sans-serif;cursor:pointer';
+            button.addEventListener('click', () => run(button, kind));
+            box.append(button);
+        }
+        document.body.append(box);
     }
 
-    showButton();
-    document.addEventListener('turbo:load', showButton); // the site swaps pages without reloading
+    showButtons();
+    document.addEventListener('turbo:load', showButtons); // the site swaps pages without reloading
 })();
