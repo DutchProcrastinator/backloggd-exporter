@@ -16,6 +16,7 @@ First real export of played games.
 - None.
 
 ## Recently Completed
+- [2026-12-17] Buttons also show on `/u/<user>/played/`, and the played export reads that page (0.2.1); not yet run on the real site.
 - [2026-12-17] Played games export with ratings and status, and `--no-rating`; 10 tests passing.
 - [2026-12-17] First real backlog export: all 6543 games collected, 35 no longer on IGDB (listed by name only).
 - [2026-12-17] Userscript and `export.py` for the backlog; 7 tests passing, IGDB lookup checked live with sample games.

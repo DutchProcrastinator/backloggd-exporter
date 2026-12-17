@@ -18,7 +18,7 @@ Backloggd has no public API and blocks automated visits, so this works in two st
 Needs Python 3.11 or newer, with no extra packages.
 
 ## Use
-1. Open `https://backloggd.com/u/<you>/backlog/` or `/u/<you>/games/` and click **Export backlog** or **Export played** at the bottom right. It reads one page every 1.5 seconds and downloads a JSON file.
+1. Open `https://backloggd.com/u/<you>/backlog/` or `/u/<you>/played/` and click **Export backlog** or **Export played** at the bottom right. It reads one page every 1.5 seconds and downloads a JSON file.
 2. Run `python3 export.py`. It takes the newest export of each kind in `~/Downloads` (or the files you name) and writes a `.txt` and `.csv` to `exports/`. Add `--no-rating` to leave your ratings out.
 
 The system is the best platform the game is available on, not the one you logged: PC first, then consoles from new to old, then handhelds. Change the order in `platforms.py`. Games IGDB does not know are listed by name only.

@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         Backloggd - Export Backlog
 // @namespace    https://github.com/DutchProcrastinator/backloggd-exporter
-// @version      0.2.0
+// @version      0.2.1
 // @license      GPL-3.0-or-later
-// @description  Adds buttons to your Backloggd backlog and games pages that save your backlog or played games to a JSON file.
+// @description  Adds buttons to your Backloggd backlog, played and games pages that save your backlog or played games to a JSON file.
 // @match        https://backloggd.com/*
 // @match        https://www.backloggd.com/*
 // @grant        none
@@ -20,7 +20,7 @@
     const BOX_ID = 'tm-backloggd-export';
     const KINDS = {
         backlog: { label: 'Export backlog', path: 'backlog/' },
-        played: { label: 'Export played', path: 'games/added/type:played/' },
+        played: { label: 'Export played', path: 'played/' },
     };
     const PLAYED_STATUSES = ['Played', 'Completed', 'Retired', 'Shelved', 'Abandoned'];
     // #user_games is the current container, the other one is from before Backloggd 1.18.
@@ -31,9 +31,9 @@
 
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-    /** The user whose backlog or games page this is, or null on any other page. */
+    /** The user whose backlog, played or games page this is, or null on any other page. */
     function pageUser() {
-        const found = location.pathname.match(/^\/u\/([^/]+)\/(?:backlog|games)(?:\/|$)/);
+        const found = location.pathname.match(/^\/u\/([^/]+)\/(?:backlog|played|games)(?:\/|$)/);
         return found ? decodeURIComponent(found[1]) : null;
     }
 

@@ -7,7 +7,7 @@ Stack: a Tampermonkey userscript (collects games in the user's browser) and a Py
 - Read `HANDOFF.md` (if present), `TASKS.md` and `DECISIONS.md` before exploring or editing.
 
 ## Files
-- `backloggd-exporter.user.js`: the buttons; reads `/u/<user>/backlog/?page=N` or `/games/added/type:played/?page=N` and downloads JSON.
+- `backloggd-exporter.user.js`: the buttons; reads `/u/<user>/backlog/?page=N` or `/u/<user>/played/?page=N` and downloads JSON.
 - `export.py`: JSON -> IGDB lookup -> `exports/*.txt` and `*.csv`; `--no-rating` leaves ratings out.
 - `platforms.py`: platform ranking, copied from backloggd-importer, plus short names.
 

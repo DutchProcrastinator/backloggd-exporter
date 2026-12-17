@@ -107,7 +107,7 @@ RATED = [
 
 
 def test_exports_played_games_with_rating_and_status(browser) -> None:
-    page = open_page(browser, "/u/someone/games/")
+    page = open_page(browser, "/u/someone/played/")
     cards = "".join(html for html, _, _ in RATED)
     page.unroute("**/*")
     seen: list[str] = []
@@ -126,7 +126,7 @@ def test_exports_played_games_with_rating_and_status(browser) -> None:
     assert [(g["rating"], g["status"]) for g in data["games"]] == [(r, s) for _, r, s in RATED]
     assert data["kind"] == "played"
     assert download.value.suggested_filename.startswith("backloggd-played-someone-")
-    assert seen == ["https://backloggd.com/u/someone/games/added/type:played/?page=1"]
+    assert seen == ["https://backloggd.com/u/someone/played/?page=1"]
 
 
 def test_stops_at_the_bot_check_without_saving(browser) -> None:
@@ -139,9 +139,10 @@ def test_stops_at_the_bot_check_without_saving(browser) -> None:
     assert "Reload this page" in messages[0]
 
 
-def test_buttons_only_on_backlog_and_games_pages(browser) -> None:
+def test_buttons_only_on_game_list_pages(browser) -> None:
     for path, shown in [
         ("/u/someone/backlog/", 2),
+        ("/u/someone/played/", 2),
         ("/u/someone/games/", 2),
         ("/u/someone/games/added/type:played/", 2),
         ("/u/someone/", 0),
